@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/mhchem.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+body{font:11pt/1.55 Georgia,"DejaVu Serif",serif;color:#17202e;margin:0}
+h1{font-size:21pt;color:#1d3a8a;border-bottom:3px solid #1d3a8a;margin:0 0 14px}
+h2{font-size:15pt;color:#1d3a8a;margin:20px 0 8px}
+h3{font-size:12pt}
+h2,h3,.source{break-after:avoid}
+mark,.fluo-vert,.fluo-rose{background:#fff176;padding:0 2px}
+.fluo-vert{background:#b9f6a5}.fluo-rose{background:#ffc4dd}
+.essentiel-box,.theoreme-box,.formule-box{border:1.5px solid #1d3a8a;border-radius:6px;padding:8px 12px;margin:10px 0;break-inside:avoid}
+.essentiel-box{background:#eef3ff}
+.theoreme-box{border-color:#b4235a;border-left-width:6px}
+.source{font-size:9pt;color:#667;margin:14px 0 4px}
+table{border-collapse:collapse}td,th{border:1px solid #99a;padding:4px 8px}
+</style></head>
+<body><h1>{{title}}</h1>{{body}}
+<script>
+renderMathInElement(document.body,{throwOnError:false,delimiters:[
+{left:"$$",right:"$$",display:true},{left:"\\[",right:"\\]",display:true},
+{left:"\\(",right:"\\)",display:false},{left:"$",right:"$",display:false}]});
+document.fonts.ready.then(()=>window.ready=true);
+</script></body></html>

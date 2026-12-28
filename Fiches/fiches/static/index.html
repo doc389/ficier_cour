@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1d3a8a">
+<title>Mes fiches</title>
+<link rel="manifest" href="/static/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="/static/style.css">
+</head><body>
+<dialog id="lock"><form method="dialog"><h2>Code PIN</h2>
+<input id="pin" type="password" autocomplete="current-password" required aria-label="Code PIN">
+<button>Déverrouiller</button></form></dialog>
+<h1>Mes fiches</h1>
+<p id="status" role="status"></p>
+
+<section><h2>Ajouter un cours</h2>
+<input id="title" placeholder="Titre du cours">
+<input id="subject" placeholder="Matière">
+<label class="btn">Ajouter des photos<input id="photos" type="file" accept="image/*" multiple hidden></label>
+<ol id="picked"></ol>
+<button id="send">Transcrire le cours</button></section>
+
+<section><h2>Bibliothèque</h2><ul id="list"></ul></section>
+
+<div id="course" hidden>
+<section><h2 id="name"></h2>
+<button data-pdf="resume">Télécharger le Résumé (PDF)</button>
+<button data-pdf="formules">Télécharger Formules &amp; Théorèmes (PDF)</button>
+<button data-pdf="cours">Télécharger le cours (PDF)</button>
+<button id="read">Consulter le cours</button>
+<button id="del" class="danger">Supprimer</button></section>
+
+<section><h2>Extraire une partie</h2>
+<input id="q" placeholder="La partie sur l’équation de Nernst">
+<button id="find">Extraire une partie</button>
+<button id="exPdf" hidden>Télécharger cet extrait (PDF)</button></section>
+
+<section><h2>Expliquer</h2>
+<button id="mic">🎤 Parler</button>
+<input id="ask" placeholder="Ou écris : explique le Grand II">
+<button id="askBtn">Demander</button>
+<p id="answer"></p><audio id="player" controls hidden></audio></section>
+
+<article id="content"></article>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/mhchem.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="/static/app.js"></script>
+</body></html>
