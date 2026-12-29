@@ -1,51 +1,219 @@
-<!doctype html>
-<html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#1d3a8a">
-<title>Mes fiches</title>
-<link rel="manifest" href="/static/manifest.json">
-<link rel="apple-touch-icon" href="/icon-192.png">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<link rel="stylesheet" href="/static/style.css">
-</head><body>
-<dialog id="lock"><form method="dialog"><h2>Code PIN</h2>
-<input id="pin" type="password" autocomplete="current-password" required aria-label="Code PIN">
-<button>Déverrouiller</button></form></dialog>
-<h1>Mes fiches</h1>
-<p id="status" role="status"></p>
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyFlow — Mes Fiches de Cours</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #273449;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #ef4444;
+      --badge: rgba(59, 130, 246, 0.15);
+      --badge-text: #60a5fa;
+    }
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-hover: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --danger: #dc2626;
+      --badge: #dbeafe;
+      --badge-text: #1d4ed8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 1.5rem; transition: 0.2s; }
+    .container { max-width: 960px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+    .logo { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+    .logo span { color: var(--accent); }
+    .btn-ghost { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 0.5rem 1rem; border-radius: 0.6rem; cursor: pointer; font-weight: 600; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; padding: 1.5rem; margin-bottom: 1.5rem; }
+    h2 { font-size: 1.15rem; margin-bottom: 1rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+    input[type="text"], input[type="search"] {
+      width: 100%; padding: 0.75rem 1rem; border-radius: 0.65rem;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.95rem;
+    }
+    .dropzone {
+      border: 2px dashed var(--border); border-radius: 0.85rem; padding: 1.5rem;
+      text-align: center; cursor: pointer; margin-bottom: 1rem; transition: 0.2s;
+    }
+    .dropzone:hover { border-color: var(--accent); background: var(--surface-hover); }
+    .dropzone input { display: none; }
+    .dropzone p { color: var(--muted); font-size: 0.9rem; margin-top: 0.35rem; }
+    .btn-primary {
+      width: 100%; padding: 0.85rem; border: none; border-radius: 0.65rem;
+      background: var(--accent); color: white; font-size: 1rem; font-weight: 700; cursor: pointer; transition: 0.2s;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .status { margin-top: 0.75rem; font-size: 0.9rem; color: var(--muted); text-align: center; }
+    .status.error { color: var(--danger); }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .cours-item {
+      border: 1px solid var(--border); border-radius: 0.85rem; padding: 1rem;
+      margin-bottom: 0.75rem; background: var(--bg); cursor: pointer; transition: 0.2s;
+    }
+    .cours-item:hover { border-color: var(--accent); }
+    .cours-header { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .badge { background: var(--badge); color: var(--badge-text); padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .meta { color: var(--muted); font-size: 0.8rem; margin-top: 0.35rem; }
+    .content-box {
+      margin-top: 1rem; padding: 1rem; background: var(--surface); border-radius: 0.65rem;
+      border: 1px solid var(--border); white-space: pre-wrap; font-size: 0.92rem; line-height: 1.6;
+      max-height: 360px; overflow-y: auto; display: none;
+    }
+    .cours-item.open .content-box { display: block; }
+    .actions { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+    .btn-sm { padding: 0.35rem 0.75rem; border-radius: 0.5rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-size: 0.8rem; }
+    .btn-sm.del { color: var(--danger); border-color: var(--danger); }
+    .empty { text-align: center; color: var(--muted); padding: 2rem 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">Study<span>Flow</span></div>
+      <button class="btn-ghost" onclick="toggleTheme()" id="themeBtn">☀️ Mode clair</button>
+    </header>
 
-<section><h2>Ajouter un cours</h2>
-<input id="title" placeholder="Titre du cours">
-<input id="subject" placeholder="Matière">
-<label class="btn">Ajouter des photos<input id="photos" type="file" accept="image/*" multiple hidden></label>
-<ol id="picked"></ol>
-<button id="send">Transcrire le cours</button></section>
+    <div class="card">
+      <h2>Importer un cours (PDF ou Photo)</h2>
+      <form id="uploadForm">
+        <div class="grid-2">
+          <input type="text" id="titre" placeholder="Titre du cours (ex : Algèbre linéaire — Chap. 1)" required />
+          <input type="text" id="matiere" placeholder="Matière (ex : Mathématiques, Chimie)" />
+        </div>
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg,.webp" required />
+          <strong id="fileLabel">Clique ici pour choisir un PDF ou une image</strong>
+          <p>Formats acceptés : .pdf, .png, .jpg (extraction 100 % Python gratuit)</p>
+        </label>
+        <button type="submit" class="btn-primary" id="submitBtn">Extraire et enregistrer</button>
+        <div class="status" id="status"></div>
+      </form>
+    </div>
 
-<section><h2>Bibliothèque</h2><ul id="list"></ul></section>
+    <div class="card">
+      <div class="toolbar">
+        <h2 style="margin:0;">Ma Bibliothèque</h2>
+        <input type="search" id="search" placeholder="Rechercher un cours..." style="max-width: 260px;" />
+      </div>
+      <div id="coursList"><div class="empty">Chargement...</div></div>
+    </div>
+  </div>
 
-<div id="course" hidden>
-<section><h2 id="name"></h2>
-<button data-pdf="resume">Télécharger le Résumé (PDF)</button>
-<button data-pdf="formules">Télécharger Formules &amp; Théorèmes (PDF)</button>
-<button data-pdf="cours">Télécharger le cours (PDF)</button>
-<button id="read">Consulter le cours</button>
-<button id="del" class="danger">Supprimer</button></section>
+  <script>
+    let allCours = [];
 
-<section><h2>Extraire une partie</h2>
-<input id="q" placeholder="La partie sur l’équation de Nernst">
-<button id="find">Extraire une partie</button>
-<button id="exPdf" hidden>Télécharger cet extrait (PDF)</button></section>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.getAttribute("data-theme") === "dark";
+      html.setAttribute("data-theme", isDark ? "light" : "dark");
+      document.getElementById("themeBtn").textContent = isDark ? "🌙 Mode sombre" : "☀️ Mode clair";
+    }
 
-<section><h2>Expliquer</h2>
-<button id="mic">🎤 Parler</button>
-<input id="ask" placeholder="Ou écris : explique le Grand II">
-<button id="askBtn">Demander</button>
-<p id="answer"></p><audio id="player" controls hidden></audio></section>
+    document.getElementById("fileInput").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      document.getElementById("fileLabel").textContent = f ? `Fichier sélectionné : ${f.name}` : "Clique ici pour choisir un PDF ou une image";
+    });
 
-<article id="content"></article>
-</div>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/mhchem.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<script src="/static/app.js"></script>
-</body></html>
+    async function loadCours() {
+      const res = await fetch("/api/cours");
+      allCours = await res.json();
+      renderCours();
+    }
+
+    function renderCours() {
+      const q = document.getElementById("search").value.toLowerCase();
+      const filtered = allCours.filter(c =>
+        c.titre.toLowerCase().includes(q) ||
+        c.matiere.toLowerCase().includes(q) ||
+        c.contenu.toLowerCase().includes(q)
+      );
+      const list = document.getElementById("coursList");
+      if (!filtered.length) {
+        list.innerHTML = `<div class="empty">Aucun cours enregistré pour le moment.</div>`;
+        return;
+      }
+      list.innerHTML = filtered.map(c => `
+        <div class="cours-item" onclick="this.classList.toggle('open')">
+          <div class="cours-header">
+            <strong>${escapeHtml(c.titre)}</strong>
+            <span class="badge">${escapeHtml(c.matiere)} • ${escapeHtml(c.type)}</span>
+          </div>
+          <div class="meta">${escapeHtml(c.fichier)} — ajouté le ${escapeHtml(c.date)} (clique pour ouvrir)</div>
+          <div class="content-box" onclick="event.stopPropagation()">${escapeHtml(c.contenu)}
+            <div class="actions">
+              <button class="btn-sm" onclick="copyText(${c.id})">Copier le texte</button>
+              <button class="btn-sm del" onclick="deleteCours(${c.id})">Supprimer</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[s]));
+    }
+
+    function copyText(id) {
+      const c = allCours.find(x => x.id === id);
+      if (c) navigator.clipboard.writeText(c.contenu);
+    }
+
+    async function deleteCours(id) {
+      await fetch(`/api/cours/${id}`, { method: "DELETE" });
+      loadCours();
+    }
+
+    document.getElementById("search").addEventListener("input", renderCours);
+
+    document.getElementById("uploadForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("submitBtn");
+      const status = document.getElementById("status");
+      const file = document.getElementById("fileInput").files[0];
+      if (!file) return;
+
+      const fd = new FormData();
+      fd.append("titre", document.getElementById("titre").value);
+      fd.append("matiere", document.getElementById("matiere").value);
+      fd.append("file", file);
+
+      btn.disabled = true;
+      status.className = "status";
+      status.textContent = "Extraction du texte en cours...";
+
+      try {
+        const res = await fetch("/api/upload", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Erreur serveur");
+        status.textContent = "Cours ajouté avec succès !";
+        document.getElementById("uploadForm").reset();
+        document.getElementById("fileLabel").textContent = "Clique ici pour choisir un PDF ou une image";
+        await loadCours();
+      } catch (err) {
+        status.className = "status error";
+        status.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    loadCours();
+  </script>
+</body>
+</html>
