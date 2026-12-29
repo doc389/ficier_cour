@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Iman Étude — Dashboard</title>
+  <title>Iman Étude — Espace de Révision</title>
   <style>
     :root {
       --bg: #fff7f5;
@@ -21,123 +21,94 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; overflow-x: hidden; }
 
-    /* Sidebar (fixe sur PC, tiroir sur mobile) */
+    /* Sidebar */
     .sidebar {
-      width: var(--sidebar-w);
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      padding: 1.25rem 1rem;
-      position: fixed;
-      top: 0; left: 0; bottom: 0;
-      z-index: 40;
+      width: var(--sidebar-w); background: var(--surface);
+      border-right: 1px solid var(--border); display: flex; flex-direction: column;
+      padding: 1.25rem 1rem; position: fixed; top: 0; left: 0; bottom: 0; z-index: 40;
       transition: transform 0.25s ease;
     }
     .brand {
       display: flex; align-items: center; gap: 0.65rem;
-      font-size: 1.25rem; font-weight: 800; margin-bottom: 1.75rem; padding: 0 0.25rem;
+      font-size: 1.25rem; font-weight: 800; margin-bottom: 1.5rem; padding: 0 0.25rem;
     }
     .brand-icon {
       width: 36px; height: 36px; border-radius: 10px;
-      background: var(--grad); color: white;
-      display: grid; place-items: center; font-weight: 800; font-size: 1.1rem;
+      background: var(--grad); color: white; display: grid; place-items: center; font-weight: 800;
     }
-    .brand span {
-      background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
+    .brand span { background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 
-    .nav-list { display: flex; flex-direction: column; gap: 0.35rem; flex: 1; }
+    .nav-list { display: flex; flex-direction: column; gap: 0.3rem; flex: 1; }
     .nav-btn {
-      display: flex; align-items: center; gap: 0.75rem;
-      width: 100%; border: none; background: transparent;
-      color: var(--text); padding: 0.75rem 0.9rem; border-radius: 0.75rem;
-      font-size: 0.92rem; font-weight: 600; cursor: pointer; text-align: left;
-      transition: 0.15s;
+      display: flex; align-items: center; gap: 0.7rem; width: 100%; border: none;
+      background: transparent; color: var(--text); padding: 0.75rem 0.9rem;
+      border-radius: 0.75rem; font-size: 0.92rem; font-weight: 600; cursor: pointer; text-align: left;
     }
     .nav-btn:hover { background: var(--surface-soft); }
-    .nav-btn.active { background: var(--grad); color: #ffffff; box-shadow: 0 6px 16px rgba(236,72,153,0.22); }
+    .nav-btn.active { background: var(--grad); color: #fff; box-shadow: 0 6px 16px rgba(236,72,153,0.22); }
 
     .user-chip {
-      display: flex; align-items: center; gap: 0.65rem;
-      padding: 0.7rem; border-radius: 0.8rem; background: var(--surface-soft);
-      border: 1px solid var(--border); margin-top: 1rem;
+      display: flex; align-items: center; gap: 0.65rem; padding: 0.7rem;
+      border-radius: 0.8rem; background: var(--surface-soft); border: 1px solid var(--border);
     }
     .avatar {
       width: 32px; height: 32px; border-radius: 999px;
       background: var(--grad); color: white; display: grid; place-items: center; font-weight: 700;
     }
 
-    /* Overlay mobile */
-    .overlay {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 30;
-    }
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 30; }
     .overlay.show { display: block; }
 
-    /* Main */
-    .main {
-      flex: 1; margin-left: var(--sidebar-w);
-      min-height: 100vh; display: flex; flex-direction: column;
-    }
+    /* Main container */
+    .main { flex: 1; margin-left: var(--sidebar-w); min-height: 100vh; display: flex; flex-direction: column; }
     .topbar {
       display: none; align-items: center; justify-content: space-between;
-      padding: 0.85rem 1rem; background: var(--surface);
-      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20;
+      padding: 0.85rem 1rem; background: var(--surface); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20;
     }
     .burger {
-      border: 1px solid var(--border); background: var(--surface-soft);
-      color: var(--text); width: 40px; height: 40px; border-radius: 0.65rem;
-      font-size: 1.25rem; cursor: pointer; display: grid; place-items: center;
+      border: 1px solid var(--border); background: var(--surface-soft); color: var(--text);
+      width: 40px; height: 40px; border-radius: 0.65rem; font-size: 1.25rem; cursor: pointer;
     }
-    .content { padding: 1.5rem; max-width: 1020px; width: 100%; margin: 0 auto; }
+    .content { padding: 1.25rem; max-width: 1280px; width: 100%; margin: 0 auto; flex: 1; display: flex; flex-direction: column; }
 
-    .view { display: none; }
+    .view { display: none; width: 100%; height: 100%; }
     .view.active { display: block; }
 
-    .greeting h1 { font-size: 1.6rem; font-weight: 800; }
-    .greeting p { color: var(--muted); font-size: 0.9rem; margin-top: 0.25rem; margin-bottom: 1.25rem; }
-
-    /* Stats */
-    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.85rem; margin-bottom: 1.25rem; }
-    .stat-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 1rem; padding: 1rem;
-    }
+    /* Dashboard */
+    .greeting h1 { font-size: 1.55rem; font-weight: 800; }
+    .greeting p { color: var(--muted); font-size: 0.9rem; margin: 0.2rem 0 1.2rem; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem; margin-bottom: 1.2rem; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; padding: 1rem; }
     .stat-label { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
-    .stat-value { font-size: 1.6rem; font-weight: 800; margin-top: 0.3rem; color: var(--text); }
+    .stat-value { font-size: 1.55rem; font-weight: 800; margin-top: 0.25rem; }
 
-    /* Quick actions */
-    .actions-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.85rem; margin-bottom: 1.25rem; }
+    .actions-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem; margin-bottom: 1.2rem; }
     .action-card {
-      border: 1px solid var(--border); background: var(--surface-soft);
-      border-radius: 1rem; padding: 1.1rem 0.9rem; cursor: pointer;
-      text-align: center; transition: 0.15s; font-weight: 700; color: var(--text);
+      border: 1px solid var(--border); background: var(--surface-soft); border-radius: 1rem;
+      padding: 1.05rem 0.8rem; cursor: pointer; text-align: center; font-weight: 700; color: var(--text);
     }
-    .action-card:hover { transform: translateY(-2px); border-color: var(--rose); }
-    .action-card.primary { background: var(--grad); color: white; border: none; box-shadow: 0 8px 18px rgba(249,115,22,0.25); }
-    .action-card .ico { font-size: 1.5rem; display: block; margin-bottom: 0.45rem; }
+    .action-card.primary { background: var(--grad); color: white; border: none; }
+    .action-card .ico { font-size: 1.45rem; display: block; margin-bottom: 0.4rem; }
 
-    /* Cards & Forms */
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 1rem; padding: 1.25rem; margin-bottom: 1rem;
-    }
-    .card h2 { font-size: 1.08rem; margin-bottom: 0.9rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; padding: 1.25rem; margin-bottom: 1rem; }
+    .card h2 { font-size: 1.1rem; margin-bottom: 0.85rem; }
     .field { margin-bottom: 0.8rem; }
-    input[type="text"], input[type="search"], textarea {
+    input[type="text"], input[type="search"] {
       display: block; width: 100%; padding: 0.75rem 0.95rem; border-radius: 0.75rem;
       border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.94rem;
     }
+
+    /* Upload */
     .dropzone {
       display: block; width: 100%; border: 2px dashed var(--rose); border-radius: 0.9rem;
-      padding: 1.35rem 1rem; text-align: center; cursor: pointer;
-      margin: 0.5rem 0 1rem 0; background: var(--surface-soft);
+      padding: 1.25rem 1rem; text-align: center; cursor: pointer;
+      margin: 0.5rem 0 0.85rem; background: var(--surface-soft);
     }
     .dropzone input[type="file"] { display: none; }
-    .dropzone strong { display: block; font-size: 0.95rem; margin-bottom: 0.25rem; }
-    .dropzone p { color: var(--muted); font-size: 0.82rem; }
+    .dropzone p { color: var(--muted); font-size: 0.82rem; margin-top: 0.25rem; }
 
     .btn-grad {
       display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
@@ -145,37 +116,64 @@
       background: var(--grad); color: white; font-size: 0.95rem; font-weight: 700; cursor: pointer;
     }
     .btn-grad:disabled { opacity: 0.6; cursor: wait; }
-    .status { margin-top: 0.7rem; font-size: 0.88rem; color: var(--muted); text-align: center; }
+    .status { margin-top: 0.65rem; font-size: 0.88rem; color: var(--muted); text-align: center; }
     .status.error { color: var(--danger); }
 
-    /* Listes */
-    .cours-item {
-      border: 1px solid var(--border); border-radius: 0.85rem; padding: 0.95rem;
-      margin-bottom: 0.65rem; background: var(--bg); cursor: pointer;
+    /* Galerie */
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.9rem; }
+    .pdf-card {
+      border: 1px solid var(--border); border-radius: 1rem; padding: 1rem;
+      background: var(--bg); display: flex; flex-direction: column; gap: 0.6rem;
     }
-    .cours-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; flex-wrap: wrap; }
+    .pdf-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
     .badge {
       background: var(--grad-soft); color: var(--rose);
       padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
     }
-    .meta { color: var(--muted); font-size: 0.78rem; margin-top: 0.3rem; }
-    .content-box {
-      margin-top: 0.8rem; padding: 0.9rem; background: var(--surface);
-      border-radius: 0.7rem; border: 1px solid var(--border);
-      white-space: pre-wrap; font-size: 0.9rem; line-height: 1.55; max-height: 300px; overflow-y: auto;
+    .meta { color: var(--muted); font-size: 0.78rem; }
+    .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.35rem; }
+    .btn-sm {
+      padding: 0.4rem 0.7rem; border-radius: 0.55rem; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; text-decoration: none;
     }
-    .empty { text-align: center; color: var(--muted); padding: 1.25rem 0; font-size: 0.9rem; }
+    .btn-sm.accent { background: var(--grad); color: white; border: none; }
+    .btn-sm.del { color: var(--danger); border-color: #fecaca; }
 
-    /* Chat */
-    .chat-box { display: flex; flex-direction: column; gap: 0.65rem; max-height: 340px; overflow-y: auto; margin-bottom: 0.85rem; padding-right: 0.25rem; }
-    .msg { padding: 0.7rem 0.95rem; border-radius: 0.85rem; max-width: 85%; font-size: 0.92rem; line-height: 1.45; }
+    /* SPLIT WORKSPACE (PC: PDF 68% / Chat 32%) */
+    .split-workspace { display: flex; gap: 1rem; height: calc(100vh - 4.5rem); min-height: 520px; }
+    .panel-chat { width: 32%; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; padding: 1rem; }
+    .panel-pdf { width: 68%; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; padding: 1rem; }
+
+    .panel-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 0.65rem; margin-bottom: 0.75rem; }
+    .panel-header h3 { font-size: 0.95rem; font-weight: 700; display: flex; align-items: center; gap: 0.4rem; }
+
+    /* Visionneuse PDF */
+    .pdf-viewer-container { flex: 1; position: relative; border: 1px solid var(--border); border-radius: 0.75rem; background: #e2e8f0; overflow: hidden; }
+    .pdf-frame { width: 100%; height: 100%; border: none; }
+
+    /* Chat & Vocal UI */
+    .chat-area { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0.65rem; padding-right: 0.25rem; margin-bottom: 0.75rem; }
+    .msg { padding: 0.75rem 0.95rem; border-radius: 0.9rem; max-width: 88%; font-size: 0.9rem; line-height: 1.45; }
     .msg.user { background: var(--grad); color: white; align-self: flex-end; }
     .msg.bot { background: var(--surface-soft); border: 1px solid var(--border); align-self: flex-start; }
-    .chat-form { display: flex; gap: 0.5rem; }
-    .chat-form button {
-      border: none; background: var(--grad); color: white;
-      padding: 0 1.1rem; border-radius: 0.75rem; font-weight: 700; cursor: pointer;
+
+    .audio-pulse { display: flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; color: var(--rose); font-weight: 700; margin-bottom: 0.5rem; }
+    .wave-bar { width: 3px; height: 14px; background: var(--rose); border-radius: 99px; animation: bounce 0.8s ease-in-out infinite alternate; }
+    .wave-bar:nth-child(2) { animation-delay: 0.2s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce { from { height: 4px; } to { height: 18px; } }
+
+    .chat-input-row { display: flex; gap: 0.4rem; }
+    .mic-btn {
+      width: 42px; height: 42px; border-radius: 0.65rem; border: 1px solid var(--border);
+      background: var(--surface-soft); color: var(--text); font-size: 1.15rem; cursor: pointer;
+      display: grid; place-items: center;
     }
+    .mic-btn.recording { background: #fee2e2; border-color: var(--danger); animation: pulse 1s infinite; }
+    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+    .empty { text-align: center; color: var(--muted); padding: 2rem 0; font-size: 0.9rem; }
 
     /* Responsive Mobile */
     @media (max-width: 860px) {
@@ -185,6 +183,9 @@
       .topbar { display: flex; }
       .stats-grid, .actions-grid { grid-template-columns: repeat(2, 1fr); }
       .content { padding: 1rem; }
+
+      .split-workspace { flex-direction: column; height: auto; }
+      .panel-chat, .panel-pdf { width: 100%; height: 400px; }
     }
   </style>
 </head>
@@ -199,10 +200,9 @@
     </div>
     <nav class="nav-list">
       <button class="nav-btn active" onclick="showView('dashboard', this)">🏠 Tableau de bord</button>
+      <button class="nav-btn" onclick="showView('galerie', this)">🗂️ Galerie / Mes cours</button>
       <button class="nav-btn" onclick="showView('importer', this)">📥 Importer / Photos → PDF</button>
-      <button class="nav-btn" onclick="showView('resumes', this)">📄 Résumés</button>
-      <button class="nav-btn" onclick="showView('formules', this)">∑ Formules</button>
-      <button class="nav-btn" onclick="showView('chat', this)">💬 Chat / Vocal</button>
+      <button class="nav-btn" onclick="showView('workspace', this)">🎙️ Réviser & Discuter</button>
     </nav>
     <div class="user-chip">
       <div class="avatar">I</div>
@@ -228,41 +228,52 @@
       <section id="view-dashboard" class="view active">
         <div class="greeting">
           <h1>Bonjour, Iman 👋</h1>
-          <p id="todayDate">Prête pour réviser aujourd'hui ?</p>
+          <p id="todayDate">Prête à réviser aujourd'hui ?</p>
         </div>
 
         <div class="stats-grid">
           <div class="stat-card"><div class="stat-label">Cours / PDF</div><div class="stat-value" id="stat-total">0</div></div>
-          <div class="stat-card"><div class="stat-label">Photos (OCR)</div><div class="stat-value" id="stat-img">0</div></div>
+          <div class="stat-card"><div class="stat-label">Photos ajoutées</div><div class="stat-value" id="stat-img">0</div></div>
           <div class="stat-card"><div class="stat-label">Matières</div><div class="stat-value" id="stat-matieres">0</div></div>
           <div class="stat-card"><div class="stat-label">Formules</div><div class="stat-value" id="stat-formules">0</div></div>
         </div>
 
         <div class="actions-grid">
-          <button class="action-card primary" onclick="showView('importer', document.querySelectorAll('.nav-btn')[1])">
-            <span class="ico">📥</span>Importer / Photos → PDF
+          <button class="action-card primary" onclick="goNav('importer')">
+            <span class="ico">📥</span>Photos / PDF → PDF
           </button>
-          <button class="action-card" onclick="showView('resumes', document.querySelectorAll('.nav-btn')[2])">
-            <span class="ico">📄</span>Résumés de cours
+          <button class="action-card" onclick="goNav('galerie')">
+            <span class="ico">🗂️</span>Galerie / Mes cours
           </button>
-          <button class="action-card" onclick="showView('formules', document.querySelectorAll('.nav-btn')[3])">
-            <span class="ico">√π</span>Formules extraites
+          <button class="action-card" onclick="goNav('workspace')">
+            <span class="ico">🎙️</span>Réviser & Discuter
           </button>
-          <button class="action-card" onclick="showView('chat', document.querySelectorAll('.nav-btn')[4])">
-            <span class="ico">🎙️</span>Chat & Vocal
+          <button class="action-card" onclick="goNav('galerie')">
+            <span class="ico">🔍</span>Retrouver & Encadrer
           </button>
         </div>
 
         <div class="card">
-          <h2>Derniers cours ajoutés</h2>
+          <h2>Derniers cours enregistrés</h2>
           <div id="recentList"><div class="empty">Aucun cours pour l'instant.</div></div>
         </div>
       </section>
 
-      <!-- 2. IMPORTER -->
+      <!-- 2. GALERIE / MES COURS -->
+      <section id="view-galerie" class="view">
+        <div class="card">
+          <h2>Galerie de mes cours enregistrés</h2>
+          <div class="field">
+            <input type="search" id="searchGalerie" placeholder="Rechercher un cours ou une matière..." />
+          </div>
+          <div class="gallery-grid" id="galerieGrid"><div class="empty">Aucun cours enregistré.</div></div>
+        </div>
+      </section>
+
+      <!-- 3. IMPORTER / PHOTOS → PDF -->
       <section id="view-importer" class="view">
         <div class="card">
-          <h2>Importer un PDF ou une photo de cours</h2>
+          <h2>Importer un PDF ou regrouper des photos en PDF</h2>
           <form id="uploadForm">
             <div class="field">
               <input type="text" id="titre" placeholder="Titre du cours (ex : Algèbre linéaire — Chap. 1)" required />
@@ -271,45 +282,54 @@
               <input type="text" id="matiere" placeholder="Matière (ex : Mathématiques, Chimie)" />
             </div>
             <label class="dropzone">
-              <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg,.webp" required />
-              <strong id="fileLabel">Clique ici pour choisir un PDF ou une image</strong>
-              <p>Formats acceptés : .pdf, .png, .jpg (extraction 100 % Python gratuit)</p>
+              <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg,.webp" multiple required />
+              <strong id="fileLabel">Clique ici pour choisir 1 PDF ou plusieurs photos</strong>
+              <p>Si tu choisis plusieurs photos, elles seront assemblées en un seul PDF.</p>
             </label>
-            <button type="submit" class="btn-grad" id="submitBtn">Extraire et enregistrer</button>
+            <button type="submit" class="btn-grad" id="submitBtn">Transformer en PDF et enregistrer</button>
             <div class="status" id="status"></div>
           </form>
         </div>
       </section>
 
-      <!-- 3. RÉSUMÉS -->
-      <section id="view-resumes" class="view">
-        <div class="card">
-          <h2>Résumés de mes PDF</h2>
-          <p style="color:var(--muted);font-size:0.86rem;margin-bottom:0.9rem;">Clique sur un cours pour afficher son résumé (passages clés extraits en Python).</p>
-          <div id="resumesList"><div class="empty">Aucun cours disponible.</div></div>
-        </div>
-      </section>
+      <!-- 4. ESPACE DE RÉVISION PARTAGÉ (PDF 68% / Chat 32%) -->
+      <section id="view-workspace" class="view">
+        <div class="split-workspace">
+          <!-- Assistant & Vocal (32%) -->
+          <div class="panel-chat">
+            <div class="panel-header">
+              <h3>🎙️ Assistant IA & Vocal</h3>
+              <div class="audio-pulse" id="audioPulse" style="display:none;">
+                <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+                En direct
+              </div>
+            </div>
 
-      <!-- 4. FORMULES -->
-      <section id="view-formules" class="view">
-        <div class="card">
-          <h2>Formules extraites</h2>
-          <p style="color:var(--muted);font-size:0.86rem;margin-bottom:0.9rem;">Clique sur un cours pour voir uniquement les lignes contenant des formules.</p>
-          <div id="formulesList"><div class="empty">Aucun cours disponible.</div></div>
-        </div>
-      </section>
+            <div class="chat-area" id="chatArea">
+              <div class="msg bot">Salut Iman ! Choisis un cours dans ta galerie, cherche un passage ou pose-moi tes questions au micro. Je peux surligner et t'expliquer directement sur le PDF !</div>
+            </div>
 
-      <!-- 5. CHAT / VOCAL -->
-      <section id="view-chat" class="view">
-        <div class="card">
-          <h2>Chat avec tes cours</h2>
-          <div class="chat-box" id="chatBox">
-            <div class="msg bot">Salut Iman ! Pose-moi une question ou tape un mot-clé (ex : « matrice », « mole », « énergie ») et je cherche dans tous tes cours enregistrés.</div>
+            <form id="chatForm" onsubmit="sendChat(event)">
+              <div class="chat-input-row">
+                <button type="button" class="mic-btn" id="micBtn" title="Parler au micro">🎙️</button>
+                <input type="text" id="chatInput" placeholder="Demande une explication, recherche..." required style="flex:1;" />
+                <button type="submit" class="btn-grad" style="width:auto;padding:0 1rem;">Envoyer</button>
+              </div>
+            </form>
           </div>
-          <form class="chat-form" id="chatForm">
-            <input type="text" id="chatInput" placeholder="Écris ta question ou un mot-clé..." required />
-            <button type="submit">Envoyer</button>
-          </form>
+
+          <!-- Visionneuse PDF (68%) -->
+          <div class="panel-pdf">
+            <div class="panel-header">
+              <h3 id="pdfTitle">📄 Visionneuse de cours</h3>
+              <div>
+                <button class="btn-sm" onclick="goNav('galerie')">Changer de cours</button>
+              </div>
+            </div>
+            <div class="pdf-viewer-container">
+              <iframe class="pdf-frame" id="pdfFrame" src="about:blank"></iframe>
+            </div>
+          </div>
         </div>
       </section>
     </div>
@@ -317,6 +337,9 @@
 
   <script>
     let allCours = [];
+    let currentCoursId = null;
+    let currentContext = "";
+    const navOrder = ["dashboard", "galerie", "importer", "workspace"];
 
     document.getElementById("todayDate").textContent = new Date().toLocaleDateString("fr-FR", {
       weekday: "long", day: "numeric", month: "long", year: "numeric"
@@ -335,23 +358,29 @@
       toggleSidebar(false);
     }
 
+    function goNav(name) {
+      const idx = navOrder.indexOf(name);
+      showView(name, document.querySelectorAll(".nav-btn")[idx]);
+    }
+
+    function openInWorkspace(id, titre, contenu) {
+      currentCoursId = id;
+      currentContext = contenu;
+      document.getElementById("pdfTitle").textContent = `📄 ${titre}`;
+      document.getElementById("pdfFrame").src = `/api/pdf/${id}`;
+      goNav("workspace");
+
+      const area = document.getElementById("chatArea");
+      area.innerHTML = `<div class="msg bot">J'ai chargé <strong>${escapeHtml(titre)}</strong>. Pose-moi tes questions ou demande-moi de chercher et t'expliquer un passage !</div>`;
+    }
+
     document.getElementById("fileInput").addEventListener("change", (e) => {
-      const f = e.target.files[0];
-      document.getElementById("fileLabel").textContent = f ? `Fichier prêt : ${f.name}` : "Clique ici pour choisir un PDF ou une image";
+      const f = e.target.files;
+      document.getElementById("fileLabel").textContent = f.length ? `${f.length} fichier(s) prêt(s)` : "Clique ici pour choisir 1 PDF ou plusieurs photos";
     });
 
     function escapeHtml(s) {
       return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-    }
-
-    function extractFormulas(text) {
-      const lines = text.split("\n").map(l => l.trim()).filter(l => l.length > 2);
-      return lines.filter(l => /[=+\-*/^√∑∫πΔλ≈≠≤≥]/.test(l) && l.length < 180);
-    }
-
-    function extractSummary(text) {
-      const sentences = text.replace(/\s+/g, " ").split(/(?<=[.!?])\s+/).filter(s => s.length > 25);
-      return sentences.slice(0, 6).join("\n• ") || text.slice(0, 500);
     }
 
     async function loadCours() {
@@ -365,87 +394,93 @@
     }
 
     function renderAll() {
-      const imgs = allCours.filter(c => c.type !== "PDF").length;
+      const totalPhotos = allCours.reduce((a, c) => a + (c.nb_photos || 0), 0);
       const matieres = new Set(allCours.map(c => c.matiere.toLowerCase())).size;
-      const totalFormules = allCours.reduce((acc, c) => acc + extractFormulas(c.contenu).length, 0);
 
       document.getElementById("stat-total").textContent = allCours.length;
-      document.getElementById("stat-img").textContent = imgs;
+      document.getElementById("stat-img").textContent = totalPhotos;
       document.getElementById("stat-matieres").textContent = matieres;
-      document.getElementById("stat-formules").textContent = totalFormules;
+      document.getElementById("stat-formules").textContent = "Auto";
+
+      renderGalerie();
 
       const recent = document.getElementById("recentList");
-      const resumes = document.getElementById("resumesList");
-      const formules = document.getElementById("formulesList");
-
       if (!allCours.length) {
-        const empty = `<div class="empty">Aucun cours enregistré pour le moment.</div>`;
-        recent.innerHTML = empty;
-        resumes.innerHTML = empty;
-        formules.innerHTML = empty;
+        recent.innerHTML = `<div class="empty">Aucun cours enregistré pour le moment.</div>`;
         return;
       }
 
-      recent.innerHTML = allCours.slice(0, 4).map(c => `
-        <div class="cours-item" onclick="showView('resumes', document.querySelectorAll('.nav-btn')[2])">
-          <div class="cours-header">
-            <strong>${escapeHtml(c.titre)}</strong>
-            <span class="badge">${escapeHtml(c.matiere)} • ${escapeHtml(c.type)}</span>
-          </div>
-          <div class="meta">${escapeHtml(c.date)}</div>
-        </div>
-      `).join("");
-
-      resumes.innerHTML = allCours.map(c => `
-        <div class="cours-item" onclick="const b=this.querySelector('.content-box'); b.style.display=b.style.display==='block'?'none':'block';">
-          <div class="cours-header">
+      recent.innerHTML = `<div class="gallery-grid">` + allCours.slice(0, 3).map(c => `
+        <div class="pdf-card">
+          <div class="pdf-card-top">
             <strong>${escapeHtml(c.titre)}</strong>
             <span class="badge">${escapeHtml(c.matiere)}</span>
           </div>
-          <div class="meta">Clique pour afficher / masquer le résumé</div>
-          <div class="content-box" style="display:none;">• ${escapeHtml(extractSummary(c.contenu))}</div>
+          <div class="meta">${escapeHtml(c.type)} • ${escapeHtml(c.date)}</div>
+          <div class="btn-row">
+            <button class="btn-sm accent" onclick="openInWorkspace(${c.id}, '${escapeHtml(c.titre)}', \`${escapeHtml(c.contenu)}\`)">Ouvrir & Réviser</button>
+          </div>
+        </div>
+      `).join("") + `</div>`;
+    }
+
+    function renderGalerie() {
+      const q = (document.getElementById("searchGalerie").value || "").toLowerCase();
+      const filtered = allCours.filter(c =>
+        c.titre.toLowerCase().includes(q) || c.matiere.toLowerCase().includes(q)
+      );
+      const grid = document.getElementById("galerieGrid");
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty">Aucun cours trouvé.</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(c => `
+        <div class="pdf-card">
+          <div class="pdf-card-top">
+            <strong>${escapeHtml(c.titre)}</strong>
+            <span class="badge">${escapeHtml(c.matiere)}</span>
+          </div>
+          <div class="meta">${escapeHtml(c.type)} • ${escapeHtml(c.date)}</div>
+          <div class="btn-row">
+            <button class="btn-sm accent" onclick="openInWorkspace(${c.id}, '${escapeHtml(c.titre)}', \`${escapeHtml(c.contenu)}\`)">Ouvrir & Réviser</button>
+            <button class="btn-sm del" onclick="deleteCours(${c.id})">Supprimer</button>
+          </div>
         </div>
       `).join("");
+    }
 
-      formules.innerHTML = allCours.map(c => {
-        const fl = extractFormulas(c.contenu);
-        const body = fl.length ? fl.map(x => `• ${x}`).join("\n") : "Aucune formule détectée automatiquement dans ce cours.";
-        return `
-          <div class="cours-item" onclick="const b=this.querySelector('.content-box'); b.style.display=b.style.display==='block'?'none':'block';">
-            <div class="cours-header">
-              <strong>${escapeHtml(c.titre)}</strong>
-              <span class="badge">${fl.length} formule(s)</span>
-            </div>
-            <div class="content-box" style="display:none;">${escapeHtml(body)}</div>
-          </div>
-        `;
-      }).join("");
+    document.getElementById("searchGalerie").addEventListener("input", renderGalerie);
+
+    async function deleteCours(id) {
+      await fetch(`/api/cours/${id}`, { method: "DELETE" });
+      loadCours();
     }
 
     document.getElementById("uploadForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("submitBtn");
       const status = document.getElementById("status");
-      const file = document.getElementById("fileInput").files[0];
-      if (!file) return;
+      const files = Array.from(document.getElementById("fileInput").files);
+      if (!files.length) return;
 
       const fd = new FormData();
       fd.append("titre", document.getElementById("titre").value);
       fd.append("matiere", document.getElementById("matiere").value);
-      fd.append("file", file);
+      files.forEach(f => fd.append("files", f));
 
       btn.disabled = true;
       status.className = "status";
-      status.textContent = "Extraction en cours...";
+      status.textContent = "Création du PDF et analyse en cours...";
 
       try {
         const res = await fetch("/api/upload", { method: "POST", body: fd });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Erreur serveur");
-        status.textContent = "Cours ajouté avec succès !";
+        status.textContent = "PDF créé et ajouté à ta galerie !";
         document.getElementById("uploadForm").reset();
-        document.getElementById("fileLabel").textContent = "Clique ici pour choisir un PDF ou une image";
+        document.getElementById("fileLabel").textContent = "Clique ici pour choisir 1 PDF ou plusieurs photos";
         await loadCours();
+        setTimeout(() => goNav("galerie"), 600);
       } catch (err) {
         status.className = "status error";
         status.textContent = err.message;
@@ -454,33 +489,102 @@
       }
     });
 
-    document.getElementById("chatForm").addEventListener("submit", (e) => {
-      e.preventDefault();
+    // RECHERCHE, ENCADREMENT ET CHAT IA
+    async function sendChat(e) {
+      if (e) e.preventDefault();
       const input = document.getElementById("chatInput");
       const q = input.value.trim();
       if (!q) return;
       input.value = "";
 
-      const box = document.getElementById("chatBox");
-      box.innerHTML += `<div class="msg user">${escapeHtml(q)}</div>`;
+      const area = document.getElementById("chatArea");
+      area.innerHTML += `<div class="msg user">${escapeHtml(q)}</div>`;
+      area.scrollTop = area.scrollHeight;
 
-      const words = q.toLowerCase().split(/\s+/).filter(w => w.length > 2);
-      const matches = [];
-      for (const c of allCours) {
-        const lines = c.contenu.split("\n");
-        for (const l of lines) {
-          if (words.some(w => l.toLowerCase().includes(w)) && l.trim().length > 10) {
-            matches.push(`[${c.titre}] ${l.trim()}`);
-            if (matches.length >= 4) break;
-          }
-        }
+      if (!currentCoursId) {
+        area.innerHTML += `<div class="msg bot">⚠️ S'il te plaît, choisis d'abord un cours dans la Galerie pour que je puisse chercher et t'expliquer.</div>`;
+        area.scrollTop = area.scrollHeight;
+        return;
       }
-      const reply = matches.length
-        ? "Voici ce que j'ai trouvé dans tes cours :\n\n" + matches.join("\n\n")
-        : "Je n'ai pas trouvé ce mot-clé dans tes cours pour l'instant. Importe un PDF ou essaie un autre mot.";
-      box.innerHTML += `<div class="msg bot">${escapeHtml(reply)}</div>`;
-      box.scrollTop = box.scrollHeight;
-    });
+
+      // 1. Essai de recherche et d'encadrement par Python dans le PDF
+      try {
+        const fd = new FormData();
+        fd.append("cours_id", currentCoursId);
+        fd.append("query", q);
+
+        const findRes = await fetch("/api/find-in-pdf", { method: "POST", body: fd });
+        const findData = await findRes.json();
+
+        if (findData.found) {
+          // Met à jour la visionneuse avec le PDF annoté par Python !
+          document.getElementById("pdfFrame").src = findData.temp_url;
+        }
+
+        // 2. Cascade IA (Gemini -> Groq -> Fallback) pour expliquer la partie
+        const aiFd = new FormData();
+        aiFd.append("cours_id", currentCoursId);
+        aiFd.append("query", q);
+        aiFd.append("context", findData.text_context || currentContext);
+
+        const aiRes = await fetch("/api/ask-ai", { method: "POST", body: aiFd });
+        const aiData = await aiRes.json();
+
+        const id = "rep_" + Date.now();
+        area.innerHTML += `
+          <div class="msg bot" id="${id}">
+            ${escapeHtml(aiData.reply).replace(/\n/g, "<br>")}
+            <div style="margin-top:0.5rem; display: flex; gap: 0.4rem;">
+              <button class="btn-sm" onclick="speak(document.getElementById('${id}').innerText.replace('🔊 Écouter', ''))">🔊 Écouter</button>
+            </div>
+          </div>
+        `;
+        area.scrollTop = area.scrollHeight;
+
+      } catch (err) {
+        area.innerHTML += `<div class="msg bot">Une erreur est survenue : ${escapeHtml(err.message)}</div>`;
+        area.scrollTop = area.scrollHeight;
+      }
+    }
+
+    // Synthèse vocale
+    function speak(text) {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "fr-FR";
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    // Reconnaissance vocale (Micro)
+    const micBtn = document.getElementById("micBtn");
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRec) {
+      const rec = new SpeechRec();
+      rec.lang = "fr-FR";
+      micBtn.addEventListener("click", () => {
+        micBtn.classList.add("recording");
+        document.getElementById("audioPulse").style.display = "flex";
+        rec.start();
+      });
+      rec.onresult = (e) => {
+        document.getElementById("chatInput").value = e.results[0][0].transcript;
+        micBtn.classList.remove("recording");
+        document.getElementById("audioPulse").style.display = "none";
+        sendChat();
+      };
+      rec.onerror = () => {
+        micBtn.classList.remove("recording");
+        document.getElementById("audioPulse").style.display = "none";
+      };
+      rec.onend = () => {
+        micBtn.classList.remove("recording");
+        document.getElementById("audioPulse").style.display = "none";
+      };
+    } else {
+      micBtn.addEventListener("click", () => alert("Micro non supporté sur ce navigateur (utilise Chrome)."));
+    }
 
     loadCours();
   </script>
