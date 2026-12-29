@@ -9,7 +9,7 @@ import fitz  # PyMuPDF
 import google.generativeai as genai
 import pytesseract
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from groq import Groq
 from PIL import Image
@@ -22,7 +22,6 @@ DATA_DIR.mkdir(exist_ok=True)
 PDF_DIR.mkdir(exist_ok=True)
 DB_FILE = DATA_DIR / "cours.json"
 
-# Configuration des API
 GEMINI_KEY = os.getenv("GEMINI_API_KEY", "")
 GROQ_KEY = os.getenv("GROQ_API_KEY", "")
 
@@ -61,6 +60,43 @@ def get_pdf(cours_id: int):
     return FileResponse(pdf_path, media_type="application/pdf")
 
 
+@app.get("/api/pdf-page/{cours_id}/{page_num}")
+def get_pdf_page_image(cours_id: int, page_num: int, q: str = ""):
+    """Rend une page du PDF en image PNG nette, avec surlignage + cadre orange/rose si q est fourni."""
+    pdf_path = PDF_DIR / f"{cours_id}.pdf"
+    if not pdf_path.exists():
+        raise HTTPException(status_code=404, detail="PDF introuvable.")
+
+    doc = fitz.open(pdf_path)
+    total = len(doc)
+    page_num = max(0, min(page_num, total - 1))
+    page = doc[page_num]
+
+    if q.strip():
+        words = [w for w in q.lower().split() if len(w) > 3]
+        hits = page.search_for(q.strip())
+        if not hits and words:
+            for w in words[:4]:
+                hits.extend(page.search_for(w))
+
+        for inst in hits[:8]:
+            hl = page.add_highlight_annot(inst)
+            hl.set_colors(stroke=(1.0, 0.72, 0.25))
+            hl.update()
+            rect = inst + (-4, -3, 4, 3)
+            page.draw_rect(
+                rect,
+                color=(0.93, 0.28, 0.60),
+                width=2.0,
+                overlay=True,
+            )
+
+    pix = page.get_pixmap(matrix=fitz.Matrix(2, 2))
+    img_bytes = pix.tobytes("png")
+    doc.close()
+    return Response(content=img_bytes, media_type="image/png")
+
+
 @app.post("/api/upload")
 async def upload_cours(
     titre: str = Form(...),
@@ -84,6 +120,7 @@ async def upload_cours(
             doc = fitz.open(stream=content, filetype="pdf")
             for page in doc:
                 extracted_parts.append(page.get_text())
+            doc.close()
             source_type = "PDF"
         else:
             for f in files:
@@ -145,7 +182,6 @@ def delete_cours(cours_id: int):
     return {"ok": True}
 
 
-# RECHERCHE ET SUR-ENCADREMENT DANS LE PDF
 @app.post("/api/find-in-pdf")
 async def find_in_pdf(cours_id: int = Form(...), query: str = Form(...)):
     pdf_path = PDF_DIR / f"{cours_id}.pdf"
@@ -153,60 +189,38 @@ async def find_in_pdf(cours_id: int = Form(...), query: str = Form(...)):
         raise HTTPException(status_code=404, detail="PDF introuvable.")
 
     doc = fitz.open(pdf_path)
-    query_lower = query.lower().strip()
-    found_page = 0
+    total_pages = len(doc)
+    q_clean = query.strip()
+    words = [w for w in q_clean.lower().split() if len(w) > 3]
+    found_page = -1
     found_text = ""
 
-    # Recherche avec Python d'abord
-    for p_num in range(len(doc)):
+    for p_num in range(total_pages):
         page = doc[p_num]
-        text_instances = page.search_for(query)
-        if not text_instances:
-            # Essai d'une recherche plus tolérante sur les mots clés
-            words = query_lower.split()
-            if len(words) > 1 and all(w in page.get_text().lower() for w in words[:2]):
-                text_instances = page.search_for(words[0])
-
-        if text_instances:
+        text = page.get_text()
+        if page.search_for(q_clean) or (
+            words and sum(1 for w in words if w in text.lower()) >= max(1, len(words) // 2)
+        ):
             found_page = p_num
-            # Encadre la zone sur la page en orange/rose
-            for inst in text_instances[:3]:
-                # Dessiner un cadre autour de la zone
-                rect = inst + (-4, -4, 4, 4)  # Marge
-                page.draw_rect(
-                    rect,
-                    color=(0.98, 0.45, 0.09),  # Orange
-                    fill=(1.0, 0.94, 0.93),    # Fond rose très clair
-                    width=2,
-                    overlay=True,
-                )
-            found_text = page.get_text()
+            found_text = text
             break
 
-    # Sauvegarde temporaire pour l'affichage
-    temp_pdf_name = f"temp_{cours_id}_{found_page}.pdf"
-    temp_path = DATA_DIR / temp_pdf_name
-    doc.save(temp_path)
     doc.close()
 
+    target_page = found_page if found_page >= 0 else 0
     return {
-        "page_index": found_page,
-        "page_total": len(doc),
+        "page_index": target_page,
+        "page_total": total_pages,
         "found": found_page >= 0,
-        "text_context": found_text[:1200],
-        "temp_url": f"/api/temp-pdf/{temp_pdf_name}",
+        "text_context": found_text[:1500],
+        "page_url": (
+            f"/api/pdf-page/{cours_id}/{target_page}?q={q_clean}"
+            if found_page >= 0
+            else f"/api/pdf-page/{cours_id}/{target_page}"
+        ),
     }
 
 
-@app.get("/api/temp-pdf/{filename}")
-def get_temp_pdf(filename: str):
-    temp_path = DATA_DIR / filename
-    if not temp_path.exists():
-        raise HTTPException(status_code=404)
-    return FileResponse(temp_path, media_type="application/pdf")
-
-
-# CASCADE IA : GEMINI -> GROQ EN SECOURS
 @app.post("/api/ask-ai")
 async def ask_ai(cours_id: int = Form(...), query: str = Form(...), context: str = Form("")):
     prompt = f"""Tu es l'assistant de révision d'Iman pour son application "Iman Étude".
@@ -220,7 +234,7 @@ Question d'Iman :
 
 Reste bienveillant, clair, structuré avec des puces, et concis."""
 
-    # 1. Tentative avec Gemini
+    # 1. Gemini
     if GEMINI_KEY:
         try:
             model = genai.GenerativeModel("gemini-2.5-flash")
@@ -230,7 +244,7 @@ Reste bienveillant, clair, structuré avec des puces, et concis."""
         except Exception as e:
             print(f"Échec Gemini, bascule sur Groq : {e}")
 
-    # 2. Secours automatique avec Groq
+    # 2. Groq
     if GROQ_KEY:
         try:
             client = Groq(api_key=GROQ_KEY)
@@ -243,11 +257,12 @@ Reste bienveillant, clair, structuré avec des puces, et concis."""
         except Exception as e:
             print(f"Échec Groq : {e}")
 
-    # 3. Réponse locale Python si aucune API ne fonctionne
-    fallback_lines = [l for l in context.split("\n") if query.lower() in l.lower()]
+    # 3. Fallback Python
+    q_lower = query.lower()
+    fallback_lines = [l.strip() for l in context.split("\n") if l.strip() and q_lower in l.lower()]
     fallback_text = "\n• ".join(fallback_lines[:4]) if fallback_lines else context[:400]
     return {
-        "reply": f"Voici les extraits trouvés directement dans ton cours par Python :\n\n• {fallback_text}\n\n(Note : les API IA sont actuellement indisponibles, Python te montre l'extrait direct).",
+        "reply": f"Voici les extraits trouvés directement dans ton cours par Python :\n\n• {fallback_text}",
         "provider": "python-fallback",
     }
 
