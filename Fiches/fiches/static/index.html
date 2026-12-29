@@ -61,7 +61,7 @@
     .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 30; }
     .overlay.show { display: block; }
 
-    /* Main container */
+    /* Main */
     .main { flex: 1; margin-left: var(--sidebar-w); min-height: 100vh; display: flex; flex-direction: column; }
     .topbar {
       display: none; align-items: center; justify-content: space-between;
@@ -77,7 +77,6 @@
     .view { display: none; width: 100%; height: 100%; }
     .view.active { display: block; }
 
-    /* Dashboard */
     .greeting h1 { font-size: 1.55rem; font-weight: 800; }
     .greeting p { color: var(--muted); font-size: 0.9rem; margin: 0.2rem 0 1.2rem; }
     .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem; margin-bottom: 1.2rem; }
@@ -101,7 +100,6 @@
       border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.94rem;
     }
 
-    /* Upload */
     .dropzone {
       display: block; width: 100%; border: 2px dashed var(--rose); border-radius: 0.9rem;
       padding: 1.25rem 1rem; text-align: center; cursor: pointer;
@@ -140,25 +138,51 @@
     .btn-sm.accent { background: var(--grad); color: white; border: none; }
     .btn-sm.del { color: var(--danger); border-color: #fecaca; }
 
+    /* Templates Résumés & Formules */
+    .template-card {
+      border: 1px solid var(--border); border-left: 5px solid var(--rose);
+      border-radius: 0.9rem; padding: 1rem; margin-bottom: 0.9rem; background: var(--bg);
+    }
+    .summary-point {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 0.7rem; padding: 0.65rem 0.85rem; margin-top: 0.5rem;
+      font-size: 0.9rem; line-height: 1.5;
+    }
+    .formula-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 0.65rem; margin-top: 0.65rem;
+    }
+    .formula-pill {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem;
+      padding: 0.75rem 0.9rem; font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.88rem; color: #c2410c; font-weight: 700; word-break: break-word;
+    }
+
     /* SPLIT WORKSPACE (PC: PDF 68% / Chat 32%) */
     .split-workspace { display: flex; gap: 1rem; height: calc(100vh - 4.5rem); min-height: 520px; }
     .panel-chat { width: 32%; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; padding: 1rem; }
     .panel-pdf { width: 68%; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; padding: 1rem; }
 
-    .panel-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 0.65rem; margin-bottom: 0.75rem; }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 0.65rem; margin-bottom: 0.75rem; gap: 0.5rem; flex-wrap: wrap; }
     .panel-header h3 { font-size: 0.95rem; font-weight: 700; display: flex; align-items: center; gap: 0.4rem; }
 
-    /* Visionneuse PDF */
-    .pdf-viewer-container { flex: 1; position: relative; border: 1px solid var(--border); border-radius: 0.75rem; background: #e2e8f0; overflow: hidden; }
-    .pdf-frame { width: 100%; height: 100%; border: none; }
+    .pdf-viewer-container {
+      flex: 1; background: #fff7f5; overflow-y: auto; padding: 0.75rem;
+      display: flex; justify-content: center; align-items: flex-start;
+      border: 1px solid var(--border); border-radius: 0.75rem;
+    }
+    #pdfPageImg {
+      width: 100%; max-width: 900px; height: auto; border-radius: 0.65rem;
+      border: 1px solid var(--border); box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+      background: #fff;
+    }
 
-    /* Chat & Vocal UI */
     .chat-area { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0.65rem; padding-right: 0.25rem; margin-bottom: 0.75rem; }
     .msg { padding: 0.75rem 0.95rem; border-radius: 0.9rem; max-width: 88%; font-size: 0.9rem; line-height: 1.45; }
     .msg.user { background: var(--grad); color: white; align-self: flex-end; }
     .msg.bot { background: var(--surface-soft); border: 1px solid var(--border); align-self: flex-start; }
 
-    .audio-pulse { display: flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; color: var(--rose); font-weight: 700; margin-bottom: 0.5rem; }
+    .audio-pulse { display: flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; color: var(--rose); font-weight: 700; }
     .wave-bar { width: 3px; height: 14px; background: var(--rose); border-radius: 99px; animation: bounce 0.8s ease-in-out infinite alternate; }
     .wave-bar:nth-child(2) { animation-delay: 0.2s; }
     .wave-bar:nth-child(3) { animation-delay: 0.4s; }
@@ -170,12 +194,10 @@
       background: var(--surface-soft); color: var(--text); font-size: 1.15rem; cursor: pointer;
       display: grid; place-items: center;
     }
-    .mic-btn.recording { background: #fee2e2; border-color: var(--danger); animation: pulse 1s infinite; }
-    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+    .mic-btn.recording { background: #fee2e2; border-color: var(--danger); }
 
     .empty { text-align: center; color: var(--muted); padding: 2rem 0; font-size: 0.9rem; }
 
-    /* Responsive Mobile */
     @media (max-width: 860px) {
       .sidebar { transform: translateX(-100%); }
       .sidebar.open { transform: translateX(0); }
@@ -183,9 +205,8 @@
       .topbar { display: flex; }
       .stats-grid, .actions-grid { grid-template-columns: repeat(2, 1fr); }
       .content { padding: 1rem; }
-
       .split-workspace { flex-direction: column; height: auto; }
-      .panel-chat, .panel-pdf { width: 100%; height: 400px; }
+      .panel-chat, .panel-pdf { width: 100%; height: 420px; }
     }
   </style>
 </head>
@@ -202,6 +223,8 @@
       <button class="nav-btn active" onclick="showView('dashboard', this)">🏠 Tableau de bord</button>
       <button class="nav-btn" onclick="showView('galerie', this)">🗂️ Galerie / Mes cours</button>
       <button class="nav-btn" onclick="showView('importer', this)">📥 Importer / Photos → PDF</button>
+      <button class="nav-btn" onclick="showView('resumes', this)">📄 Résumés</button>
+      <button class="nav-btn" onclick="showView('formules', this)">∑ Formules</button>
       <button class="nav-btn" onclick="showView('workspace', this)">🎙️ Réviser & Discuter</button>
     </nav>
     <div class="user-chip">
@@ -228,7 +251,7 @@
       <section id="view-dashboard" class="view active">
         <div class="greeting">
           <h1>Bonjour, Iman 👋</h1>
-          <p id="todayDate">Prête à réviser aujourd'hui ?</p>
+          <p id="todayDate"></p>
         </div>
 
         <div class="stats-grid">
@@ -242,14 +265,14 @@
           <button class="action-card primary" onclick="goNav('importer')">
             <span class="ico">📥</span>Photos / PDF → PDF
           </button>
-          <button class="action-card" onclick="goNav('galerie')">
-            <span class="ico">🗂️</span>Galerie / Mes cours
+          <button class="action-card" onclick="goNav('resumes')">
+            <span class="ico">📄</span>Résumés
+          </button>
+          <button class="action-card" onclick="goNav('formules')">
+            <span class="ico">∑</span>Formules
           </button>
           <button class="action-card" onclick="goNav('workspace')">
             <span class="ico">🎙️</span>Réviser & Discuter
-          </button>
-          <button class="action-card" onclick="goNav('galerie')">
-            <span class="ico">🔍</span>Retrouver & Encadrer
           </button>
         </div>
 
@@ -292,10 +315,25 @@
         </div>
       </section>
 
-      <!-- 4. ESPACE DE RÉVISION PARTAGÉ (PDF 68% / Chat 32%) -->
+      <!-- 4. RÉSUMÉS -->
+      <section id="view-resumes" class="view">
+        <div class="card">
+          <h2>📄 Fiches de résumé de mes cours</h2>
+          <div id="resumesList"><div class="empty">Aucun cours enregistré.</div></div>
+        </div>
+      </section>
+
+      <!-- 5. FORMULES -->
+      <section id="view-formules" class="view">
+        <div class="card">
+          <h2>∑ Formules extraites de mes cours</h2>
+          <div id="formulesList"><div class="empty">Aucun cours enregistré.</div></div>
+        </div>
+      </section>
+
+      <!-- 6. ESPACE DE RÉVISION PARTAGÉ (PDF 68% / Chat 32%) -->
       <section id="view-workspace" class="view">
         <div class="split-workspace">
-          <!-- Assistant & Vocal (32%) -->
           <div class="panel-chat">
             <div class="panel-header">
               <h3>🎙️ Assistant IA & Vocal</h3>
@@ -318,16 +356,18 @@
             </form>
           </div>
 
-          <!-- Visionneuse PDF (68%) -->
           <div class="panel-pdf">
             <div class="panel-header">
               <h3 id="pdfTitle">📄 Visionneuse de cours</h3>
-              <div>
-                <button class="btn-sm" onclick="goNav('galerie')">Changer de cours</button>
+              <div style="display:flex; align-items:center; gap:0.4rem;">
+                <button class="btn-sm" onclick="changePage(-1)">◀</button>
+                <span id="pageIndicator" class="badge">Page 1</span>
+                <button class="btn-sm" onclick="changePage(1)">▶</button>
+                <button class="btn-sm" onclick="goNav('galerie')">Changer</button>
               </div>
             </div>
             <div class="pdf-viewer-container">
-              <iframe class="pdf-frame" id="pdfFrame" src="about:blank"></iframe>
+              <img id="pdfPageImg" src="" alt="Page du cours" />
             </div>
           </div>
         </div>
@@ -339,7 +379,9 @@
     let allCours = [];
     let currentCoursId = null;
     let currentContext = "";
-    const navOrder = ["dashboard", "galerie", "importer", "workspace"];
+    let currentPage = 0;
+    let currentQuery = "";
+    const navOrder = ["dashboard", "galerie", "importer", "resumes", "formules", "workspace"];
 
     document.getElementById("todayDate").textContent = new Date().toLocaleDateString("fr-FR", {
       weekday: "long", day: "numeric", month: "long", year: "numeric"
@@ -363,25 +405,48 @@
       showView(name, document.querySelectorAll(".nav-btn")[idx]);
     }
 
-    function openInWorkspace(id, titre, contenu) {
-      currentCoursId = id;
-      currentContext = contenu;
-      document.getElementById("pdfTitle").textContent = `📄 ${titre}`;
-      document.getElementById("pdfFrame").src = `/api/pdf/${id}`;
-      goNav("workspace");
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
 
-      const area = document.getElementById("chatArea");
-      area.innerHTML = `<div class="msg bot">J'ai chargé <strong>${escapeHtml(titre)}</strong>. Pose-moi tes questions ou demande-moi de chercher et t'expliquer un passage !</div>`;
+    function extractPoints(text) {
+      const s = text.replace(/\s+/g, " ").split(/(?<=[.!?])\s+/).filter(x => x.length > 25);
+      return s.length ? s.slice(0, 6) : [text.slice(0, 400)];
+    }
+
+    function extractFormulas(text) {
+      return text.split("\n").map(l => l.trim()).filter(l => l.length > 2 && l.length < 150 && /[=+\-*/^√∑∫πΔλ≈≠≤≥]/.test(l));
+    }
+
+    function renderPdfPage() {
+      if (!currentCoursId) return;
+      const qParam = currentQuery ? `?q=${encodeURIComponent(currentQuery)}` : "";
+      document.getElementById("pdfPageImg").src = `/api/pdf-page/${currentCoursId}/${currentPage}${qParam}`;
+      document.getElementById("pageIndicator").textContent = `Page ${currentPage + 1}`;
+    }
+
+    function changePage(delta) {
+      currentPage = Math.max(0, currentPage + delta);
+      renderPdfPage();
+    }
+
+    function openInWorkspaceById(id) {
+      const c = allCours.find(x => x.id === id);
+      if (!c) return;
+      currentCoursId = c.id;
+      currentContext = c.contenu;
+      currentPage = 0;
+      currentQuery = "";
+      document.getElementById("pdfTitle").textContent = `📄 ${c.titre}`;
+      renderPdfPage();
+      goNav("workspace");
+      document.getElementById("chatArea").innerHTML = `<div class="msg bot">J'ai chargé <strong>${escapeHtml(c.titre)}</strong>. Pose-moi tes questions ou demande-moi de chercher et t'expliquer un passage !</div>`;
     }
 
     document.getElementById("fileInput").addEventListener("change", (e) => {
       const f = e.target.files;
       document.getElementById("fileLabel").textContent = f.length ? `${f.length} fichier(s) prêt(s)` : "Clique ici pour choisir 1 PDF ou plusieurs photos";
     });
-
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-    }
 
     async function loadCours() {
       try {
@@ -396,17 +461,24 @@
     function renderAll() {
       const totalPhotos = allCours.reduce((a, c) => a + (c.nb_photos || 0), 0);
       const matieres = new Set(allCours.map(c => c.matiere.toLowerCase())).size;
+      const totalFormules = allCours.reduce((a, c) => a + extractFormulas(c.contenu).length, 0);
 
       document.getElementById("stat-total").textContent = allCours.length;
       document.getElementById("stat-img").textContent = totalPhotos;
       document.getElementById("stat-matieres").textContent = matieres;
-      document.getElementById("stat-formules").textContent = "Auto";
+      document.getElementById("stat-formules").textContent = totalFormules;
 
       renderGalerie();
 
       const recent = document.getElementById("recentList");
+      const resumes = document.getElementById("resumesList");
+      const formules = document.getElementById("formulesList");
+
       if (!allCours.length) {
-        recent.innerHTML = `<div class="empty">Aucun cours enregistré pour le moment.</div>`;
+        const empty = `<div class="empty">Aucun cours enregistré pour le moment.</div>`;
+        recent.innerHTML = empty;
+        resumes.innerHTML = empty;
+        formules.innerHTML = empty;
         return;
       }
 
@@ -418,10 +490,36 @@
           </div>
           <div class="meta">${escapeHtml(c.type)} • ${escapeHtml(c.date)}</div>
           <div class="btn-row">
-            <button class="btn-sm accent" onclick="openInWorkspace(${c.id}, '${escapeHtml(c.titre)}', \`${escapeHtml(c.contenu)}\`)">Ouvrir & Réviser</button>
+            <button class="btn-sm accent" onclick="openInWorkspaceById(${c.id})">Ouvrir & Réviser</button>
           </div>
         </div>
       `).join("") + `</div>`;
+
+      resumes.innerHTML = allCours.map(c => `
+        <div class="template-card">
+          <div style="display:flex;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+            <strong>📄 ${escapeHtml(c.titre)}</strong>
+            <span class="badge">${escapeHtml(c.matiere)}</span>
+          </div>
+          <div class="meta" style="margin:0.3rem 0 0.5rem;">${escapeHtml(c.date)}</div>
+          ${extractPoints(c.contenu).map((p, i) => `<div class="summary-point"><strong>${i + 1}.</strong> ${escapeHtml(p)}</div>`).join("")}
+        </div>
+      `).join("");
+
+      formules.innerHTML = allCours.map(c => {
+        const fl = extractFormulas(c.contenu);
+        return `
+          <div class="template-card">
+            <div style="display:flex;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+              <strong>∑ ${escapeHtml(c.titre)}</strong>
+              <span class="badge">${fl.length} formule(s)</span>
+            </div>
+            ${fl.length
+              ? `<div class="formula-grid">${fl.map(f => `<div class="formula-pill">${escapeHtml(f)}</div>`).join("")}</div>`
+              : `<div class="meta" style="margin-top:0.5rem;">Aucune formule détectée automatiquement dans ce cours.</div>`}
+          </div>
+        `;
+      }).join("");
     }
 
     function renderGalerie() {
@@ -442,7 +540,7 @@
           </div>
           <div class="meta">${escapeHtml(c.type)} • ${escapeHtml(c.date)}</div>
           <div class="btn-row">
-            <button class="btn-sm accent" onclick="openInWorkspace(${c.id}, '${escapeHtml(c.titre)}', \`${escapeHtml(c.contenu)}\`)">Ouvrir & Réviser</button>
+            <button class="btn-sm accent" onclick="openInWorkspaceById(${c.id})">Ouvrir & Réviser</button>
             <button class="btn-sm del" onclick="deleteCours(${c.id})">Supprimer</button>
           </div>
         </div>
@@ -489,7 +587,6 @@
       }
     });
 
-    // RECHERCHE, ENCADREMENT ET CHAT IA
     async function sendChat(e) {
       if (e) e.preventDefault();
       const input = document.getElementById("chatInput");
@@ -502,12 +599,11 @@
       area.scrollTop = area.scrollHeight;
 
       if (!currentCoursId) {
-        area.innerHTML += `<div class="msg bot">⚠️ S'il te plaît, choisis d'abord un cours dans la Galerie pour que je puisse chercher et t'expliquer.</div>`;
+        area.innerHTML += `<div class="msg bot">⚠️ Choisis d'abord un cours dans la Galerie pour que je puisse chercher et t'expliquer.</div>`;
         area.scrollTop = area.scrollHeight;
         return;
       }
 
-      // 1. Essai de recherche et d'encadrement par Python dans le PDF
       try {
         const fd = new FormData();
         fd.append("cours_id", currentCoursId);
@@ -516,12 +612,12 @@
         const findRes = await fetch("/api/find-in-pdf", { method: "POST", body: fd });
         const findData = await findRes.json();
 
-        if (findData.found) {
-          // Met à jour la visionneuse avec le PDF annoté par Python !
-          document.getElementById("pdfFrame").src = findData.temp_url;
+        if (findRes.ok && findData.found) {
+          currentPage = findData.page_index;
+          currentQuery = q;
+          renderPdfPage();
         }
 
-        // 2. Cascade IA (Gemini -> Groq -> Fallback) pour expliquer la partie
         const aiFd = new FormData();
         aiFd.append("cours_id", currentCoursId);
         aiFd.append("query", q);
@@ -533,21 +629,19 @@
         const id = "rep_" + Date.now();
         area.innerHTML += `
           <div class="msg bot" id="${id}">
-            ${escapeHtml(aiData.reply).replace(/\n/g, "<br>")}
-            <div style="margin-top:0.5rem; display: flex; gap: 0.4rem;">
+            ${escapeHtml(aiData.reply || "Pas de réponse.").replace(/\n/g, "<br>")}
+            <div style="margin-top:0.5rem;">
               <button class="btn-sm" onclick="speak(document.getElementById('${id}').innerText.replace('🔊 Écouter', ''))">🔊 Écouter</button>
             </div>
           </div>
         `;
         area.scrollTop = area.scrollHeight;
-
       } catch (err) {
         area.innerHTML += `<div class="msg bot">Une erreur est survenue : ${escapeHtml(err.message)}</div>`;
         area.scrollTop = area.scrollHeight;
       }
     }
 
-    // Synthèse vocale
     function speak(text) {
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
@@ -557,7 +651,6 @@
       }
     }
 
-    // Reconnaissance vocale (Micro)
     const micBtn = document.getElementById("micBtn");
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRec) {
